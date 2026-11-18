@@ -64,35 +64,42 @@ for (let i = all.length - 1; i >= 0; i--) {
 }
 
 const W = 1600;
-const H = 675;
-const file = (name) => readFileSync(`${OUT}/stats/${name}`).toString("base64");
-const png = (name) => `data:image/png;base64,${file(name)}`;
-const font = `font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"`;
-const days = (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "day" : "days"}`;
+const H = 650;
+const font = (name) =>
+    `data:font/woff2;base64,${readFileSync(`.github/fonts/${name}`).toString("base64")}`;
+const mark =
+    "m-0.15 15.82l599.08 698.44c92.49-57.45 101.23-222.34 100.38-325.3-0.23-10.56 12.93-15.56 19.8-7.54 163.32 223 403.42 67.44 402.85 50.95l-115.56-134.73c-5.76-6.71-0.96-17.06 7.88-17.06 314.51-0.13 262.52-280.48 262.52-280.48h-309.09v252.43l-216.52-252.43h-359.14l270.26 315.07-5.86 74.97-321.07-374.32z";
+const number = (n) => n.toLocaleString("en-US");
+const days = (n) => `${n === 1 ? "day" : "days"}`;
 const stats = [
-    ["contributions.png", total.toLocaleString("en-US"), "contributions"],
-    ["fire.png", days(current), "current streak"],
-    ["trophy.png", days(longest), "longest streak"],
+    [number(total), "contributions"],
+    [`${number(current)} ${days(current)}`, "current streak"],
+    [`${number(longest)} ${days(longest)}`, "longest streak"],
 ];
 
-function svg(dark) {
-    const columns = stats
-        .map(([sticker, value, label], i) => {
-            const x = 83 + i * 272;
-            return (
-                `<image href="${png(sticker)}" x="${x - 4}" y="466" width="76" height="76"/>` +
-                `<text x="${x + 84}" y="500" ${font} font-size="38" font-weight="700" letter-spacing="-1.1" fill="#F4F2EC" filter="url(#lift)">${value}</text>` +
-                `<text x="${x + 85}" y="532" ${font} font-size="20" fill="#F4F2EC" fill-opacity="0.86" filter="url(#lift)">${label}</text>`
-            );
-        })
-        .join("");
-    const sky = `data:image/jpeg;base64,${file(dark ? "header-dark.jpg" : "header.jpg")}`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Jakub Warkusz: ${total} contributions since ${years.at(-1)}, current streak ${days(current)}, longest ${days(longest)}">
-<defs><filter id="lift" x="-10%" y="-40%" width="120%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#1a1710" flood-opacity="0.3"/></filter></defs>
-<image href="${sky}" width="${W}" height="${H}"/>${columns}</svg>
+const covers = `data:image/webp;base64,${readFileSync(`${OUT}/covers.webp`).toString("base64")}`;
+
+const themes = {
+    light: { ground: "#fafafa", ink: "#0f0f0f", muted: "#585858" },
+    dark: { ground: "#141414", ink: "#f4f4f4", muted: "#9a9a9a" },
+};
+
+function svg(mode) {
+    const theme = themes[mode];
+    const line = stats.map(([value, label]) => `${value} ${label}`).join("   ·   ");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Jakub Warkusz: I design it and build it. ${number(total)} contributions, current streak ${number(current)} ${days(current)}, longest ${number(longest)} ${days(longest)}">
+<style>@font-face{font-family:Ink;src:url(${font("HoxgerInk-Regular.woff2")})}@font-face{font-family:Paper;src:url(${font("HoxgerPaper-Regular.woff2")})}</style>
+<rect width="${W}" height="${H}" fill="${theme.ground}"/>
+<text x="74" y="178" font-family="Ink" font-size="150" letter-spacing="-4" fill="${theme.ink}">I design it</text>
+<image href="${covers}" x="80" y="244" width="1440" height="196"/>
+<text x="${W - 80}" y="584" text-anchor="end" font-family="Ink" font-size="150" letter-spacing="-4" fill="${theme.ink}">and build it.</text>
+<svg x="80" y="514" width="44" height="25" viewBox="0 0 1280 720"><path fill="${theme.ink}" d="${mark}"/></svg>
+<text x="138" y="535" font-family="Paper" font-size="26" fill="${theme.ink}">Jakub Warkusz</text>
+<text x="80" y="578" font-family="Paper" font-size="20" fill="${theme.muted}">${line}</text>
+</svg>
 `;
 }
 
-writeFileSync(`${OUT}/header.svg`, svg(false));
-writeFileSync(`${OUT}/header-dark.svg`, svg(true));
+writeFileSync(`${OUT}/header.svg`, svg("light"));
+writeFileSync(`${OUT}/header-dark.svg`, svg("dark"));
 console.log(`total ${total}, current ${current}, longest ${longest}`);
