@@ -86,16 +86,21 @@ const themes = {
 
 function svg(mode) {
     const theme = themes[mode];
-    const line = stats.map(([value, label]) => `${value} ${label}`).join("   ·   ");
+    const line = stats
+        .map(
+            ([value, label]) =>
+                `<tspan fill="${theme.ink}" font-weight="500">${value}</tspan><tspan fill="${theme.muted}"> ${label}</tspan>`,
+        )
+        .join(`<tspan dx="28"> </tspan>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Jakub Warkusz: I design it and build it. ${number(total)} contributions, current streak ${number(current)} ${days(current)}, longest ${number(longest)} ${days(longest)}">
-<style>@font-face{font-family:Ink;src:url(${font("HoxgerInk-Regular.woff2")})}@font-face{font-family:Paper;src:url(${font("HoxgerPaper-Regular.woff2")})}</style>
+<style>@font-face{font-family:Ink;src:url(${font("HoxgerInk-Regular.woff2")})}@font-face{font-family:Inter;font-weight:100 900;src:url(${font("Inter-Subset.woff2")})}text{font-feature-settings:"cv01","ss03","tnum"}</style>
 <rect width="${W}" height="${H}" fill="${theme.ground}"/>
 <text x="74" y="178" font-family="Ink" font-size="150" letter-spacing="-4" fill="${theme.ink}">I design it</text>
 <image href="${covers}" x="80" y="244" width="1440" height="196"/>
 <text x="${W - 80}" y="584" text-anchor="end" font-family="Ink" font-size="150" letter-spacing="-4" fill="${theme.ink}">and build it.</text>
 <svg x="80" y="514" width="44" height="25" viewBox="0 0 1280 720"><path fill="${theme.ink}" d="${mark}"/></svg>
-<text x="138" y="535" font-family="Paper" font-size="26" fill="${theme.ink}">Jakub Warkusz</text>
-<text x="80" y="578" font-family="Paper" font-size="20" fill="${theme.muted}">${line}</text>
+<text x="138" y="535" font-family="Inter" font-size="25" font-weight="500" letter-spacing="-0.2" fill="${theme.ink}">Jakub Warkusz</text>
+<text x="80" y="580" font-family="Inter" font-size="19" xml:space="preserve">${line}</text>
 </svg>
 `;
 }
