@@ -33,8 +33,4 @@ One of the largest game and VPS hosts in Poland, with 10,000+ clients and 5,000+
 
 Theme switching for Next.js 16+ and React 18/19, with the next-themes API, so moving over is one import. It fixes the React 19 inline-script warning and the stale theme under `Activity` and `cacheComponents`. It can keep the theme in a cookie, so the server renders the right one with no flash. Providers nest, `createThemes()` types your theme names everywhere, and the package has no runtime dependencies.
 
-### [shell](https://shell.wrksz.dev)
-
-105 components on Base UI with pixel fonts and an ordered-dithering canvas engine where other kits use gradients. Transitions are off by design, so it clicks like a terminal.
-
 [hello@wrksz.dev](mailto:hello@wrksz.dev) · [wrksz.dev](https://wrksz.dev)
